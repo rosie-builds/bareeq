@@ -126,5 +126,77 @@
   }
 })();
 </script>
+<style data-desk>
+footer[data-desk-foot]{display:none}
+@media (min-width:1000px){
+  html,body{overflow-x:hidden}
+  .phone,.frame,.shell,.device{width:auto!important;max-width:none!important;margin:0!important;
+    border:0!important;border-radius:0!important;box-shadow:none!important;height:auto!important;
+    min-height:0!important;overflow:visible!important;background:transparent!important}
+  [class*=wrap],[class*=container]{max-width:1240px!important;margin-inline:auto!important}
+  .pad{padding-left:40px!important;padding-right:40px!important}
+  .hero{height:clamp(300px,30vw,440px)!important;border-radius:0!important;margin:0!important;
+    width:100%!important;max-width:none!important}
+  .hero img{width:100%!important;height:100%!important;object-fit:cover!important}
+  .hero .tx{padding:0 44px!important}
+  .hero h1{font-size:clamp(28px,3.2vw,52px)!important;line-height:1.15!important}
+  [class*=cards]{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:22px!important;overflow:visible!important;justify-content:stretch!important}
+  [class*=cards]>*{width:auto!important;min-width:0!important;margin:0!important}
+  [class*=cards] img{width:100%!important;height:220px!important;object-fit:cover!important;
+    border-radius:14px 14px 0 0!important;display:block!important}
+  .cats{display:grid!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;
+    gap:16px!important;overflow:visible!important;justify-content:stretch!important}
+  .cats>*{width:auto!important;min-width:0!important}
+  .hcards,.hrow{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:18px!important;overflow:visible!important}
+  .hcards>*,.hrow>*{width:auto!important;min-width:0!important}
+  .tab,.tabbar{position:static!important;margin-top:8px!important;border-top:1px solid rgba(0,0,0,.08)!important;
+    box-shadow:none!important;border-radius:0!important}
+  .tab .it,.tabbar .it{max-width:none!important;flex:1 1 0!important}
+  .fab,.fabp{position:fixed!important;inset-block-end:96px!important}
+  .row{flex-wrap:wrap}
+  footer[data-desk-foot]{display:grid!important;grid-template-columns:1.4fr 1fr 1fr 1fr;
+    gap:34px;padding:52px 40px 40px;background:#0E1522;color:#E8EDF6;
+    font-family:'El Messiri',system-ui,'Segoe UI',Tahoma,sans-serif}
+  footer[data-desk-foot] .col h4{margin:0 0 12px;font-size:15px;letter-spacing:.3px;opacity:.95}
+  footer[data-desk-foot] .col a,footer[data-desk-foot] .col p{display:block;margin:0 0 8px;
+    color:rgba(232,237,246,.72);text-decoration:none;font-size:13.5px;line-height:1.7}
+  footer[data-desk-foot] .col a:hover{color:#fff}
+  footer[data-desk-foot] .brand{font-size:22px;font-weight:900;letter-spacing:.5px}
+  footer[data-desk-foot] .brand small{display:block;font-size:11px;letter-spacing:3px;opacity:.5;margin-top:6px}
+  footer[data-desk-foot] .bar{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.1);
+    padding-top:16px;font-size:12px;opacity:.55;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+}
+</style>
+<footer data-desk-foot>
+  <div class="col"><div class="brand">بريق<small>BAREEQ</small></div>
+    <p>متجر إلكتروني — توصيل لكل المحافظات</p></div>
+  <div class="col"><h4>المتجر</h4>
+    <a href="./">الرئيسية</a><a href="#" data-scroll-grid>كل المنتجات</a><a href="#" data-scroll-cats>الأقسام</a></div>
+  <div class="col"><h4>خدمة العملاء</h4>
+    <a href="#" data-note="الشحن والتوصيل">الشحن والتوصيل</a>
+    <a href="#" data-note="الاسترجاع والاستبدال">الاسترجاع والاستبدال</a>
+    <a href="#" data-note="الأسئلة الشائعة">الأسئلة الشائعة</a></div>
+  <div class="col"><h4>تواصل</h4>
+    <a href="#" data-note="واتساب">واتساب</a>
+    <a href="#" data-note="اتصل بينا">اتصل بينا</a>
+    <a href="#" data-note="الفرع">فروعنا</a></div>
+  <div class="bar"><span>© 2026 بريق — كل الحقوق محفوظة</span><span>صُنع في مصر</span></div>
+</footer>
+<script data-desk>
+(function(){
+  var f=document.querySelector('footer[data-desk-foot]'); if(!f) return;
+  f.addEventListener('click',function(e){
+    var a=e.target.closest('a'); if(!a) return; e.preventDefault();
+    var g=a.getAttribute('data-scroll-grid'), c=a.getAttribute('data-scroll-cats');
+    if(g){ var el=document.querySelector('[class*=cards]'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    if(c){ var el2=document.querySelector('.cats'); if(el2) el2.scrollIntoView({behavior:'smooth',block:'center'}); return; }
+    var n=a.getAttribute('data-note');
+    if(n && window.__say) window.__say(n+': اتصل بينا وهنساعدك');
+    else { var t=document.getElementById('live-toast'); if(t){ t.textContent=(n||'')+': اتصل بينا وهنساعدك'; t.classList.add('on'); setTimeout(function(){t.classList.remove('on');},1900);} }
+  });
+})();
+</script>
 </body>
 </html>
