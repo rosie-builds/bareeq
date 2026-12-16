@@ -23,5 +23,108 @@
   
 </div>
 <!-- /site-links -->
+
+<style data-live>
+[data-live-click]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+#live-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);
+ background:rgba(16,20,30,.92);color:#fff;font:700 13px/1.4 system-ui,'Segoe UI',Tahoma,sans-serif;
+ padding:10px 16px;border-radius:999px;z-index:99998;opacity:0;pointer-events:none;transition:.2s;max-width:82vw;text-align:center}
+#live-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#live-sheet{position:fixed;inset:0;background:rgba(10,12,18,.55);display:none;z-index:99997;
+ align-items:flex-end;justify-content:center}
+#live-sheet.on{display:flex}
+#live-sheet .box{background:#fff;color:#111;width:min(520px,100%);border-radius:20px 20px 0 0;
+ padding:16px 16px 22px;font-family:system-ui,'Segoe UI',Tahoma,sans-serif;box-shadow:0 -14px 40px rgba(0,0,0,.25)}
+#live-sheet img{width:100%;height:220px;object-fit:cover;border-radius:14px;background:#f2f2f2}
+#live-sheet h3{margin:12px 0 4px;font-size:17px;line-height:1.4}
+#live-sheet .p{font-weight:900;font-size:16px;margin:0 0 14px}
+#live-sheet .row{display:flex;gap:10px}
+#live-sheet button{flex:1;border:0;border-radius:14px;padding:13px;font:800 14px system-ui,sans-serif;cursor:pointer}
+#live-sheet .add{background:#111;color:#fff}
+#live-sheet .close{background:#eef0f4;color:#111}
+</style>
+<div id="live-toast" role="status" aria-live="polite"></div>
+<div id="live-sheet" role="dialog" aria-modal="true"><div class="box">
+  <img alt=""><h3></h3><p class="p"></p>
+  <div class="row"><button class="add">أضف للسلة</button><button class="close">إغلاق</button></div>
+</div></div>
+<script data-live>
+(function(){
+  var toast=document.getElementById('live-toast'), sheet=document.getElementById('live-sheet');
+  var sheetImg=sheet.querySelector('img'), sheetTitle=sheet.querySelector('h3'), sheetPrice=sheet.querySelector('.p');
+  var cart=0, current=null, tTimer=null;
+  function say(msg){ toast.textContent=msg; toast.classList.add('on'); clearTimeout(tTimer);
+    tTimer=setTimeout(function(){toast.classList.remove('on');},1900); }
+  function priceOf(el){ var m=(el.innerText||'').match(/[\d٠-٩][\d٠-٩,\.\s]*\s*(ج\.م|ج|ريال|د\.إ|درهم|دينار|جنية|EGP)/);
+    return m?m[0].trim():''; }
+  function titleOf(el){ var b=el.querySelector('b,h3,h4,.name,.title,.nm');
+    if(b&&b.innerText.trim()) return b.innerText.trim().slice(0,60);
+    var t=(el.innerText||'').split('\n').map(function(s){return s.trim();}).filter(function(s){return s && !/^[\d٠-٩]/.test(s) && s.length>3;});
+    return (t[0]||'منتج').slice(0,60); }
+  function isCard(el){ if(!el||el===document.body) return false;
+    if(!el.querySelector('img')) return false;
+    var cls=(el.className||'').toString();
+    if(!/card|prod|item|tile|box/i.test(cls)) return false;
+    var r=el.getBoundingClientRect(); return r.width>60 && r.height>60; }
+  function cardFor(node){ var el=node; var hops=0;
+    while(el && el!==document.body && hops<6){ if(isCard(el)) return el; el=el.parentElement; hops++; }
+    return null; }
+  function badge(){ return document.querySelector('.bd,.badge,.count,[class*=cart-count]'); }
+  function openSheet(card){
+    current=card;
+    var img=card.querySelector('img');
+    sheetImg.src = img ? (img.currentSrc||img.src) : '';
+    sheetTitle.textContent = titleOf(card);
+    sheetPrice.textContent = priceOf(card) || 'السعر عند التواصل';
+    sheet.classList.add('on');
+  }
+  function closeSheet(){ sheet.classList.remove('on'); }
+  sheet.addEventListener('click', function(e){
+    if(e.target===sheet || e.target.classList.contains('close')) closeSheet();
+    if(e.target.classList.contains('add')){
+      cart++; var b=badge(); if(b){ var n=parseInt(b.textContent,10)||0; b.textContent=String(n+1); }
+      closeSheet(); say('اتضاف للسلة — ' + cart + ' قطعة');
+    }
+  });
+  document.addEventListener('click', function(e){
+    var a=e.target.closest('a[href="#"],a[href=""]');
+    if(a) e.preventDefault();
+    var t=e.target;
+    var card=cardFor(t);
+    if(card && !t.closest('a[href]:not([href="#"])')){ e.preventDefault(); openSheet(card); return; }
+    var tab=t.closest('.tab .it,.tabbar .it,.tab .item,[class*=tab] .it');
+    if(tab){ var label=(tab.innerText||'').trim();
+      if(/السلة|السله|bag|cart/i.test(label)){ say(cart? 'السلة فيها '+cart+' قطعة' : 'السلة فاضية — اضغط على أي منتج وأضفه'); return; }
+      if(/المفضلة|heart|wish/i.test(label)){ say('المفضلة: اضغط على القلب في أي منتج'); return; }
+      if(/حسابي|user|account/i.test(label)){ say('الحساب: الدخول بيتعمل من لوحة التحكم'); return; }
+      window.scrollTo({top:0,behavior:'smooth'}); return; }
+    var chip=t.closest('.cat,.chip,.tabc,.pill,[class*=chip]');
+    if(chip && (chip.innerText||'').trim().length<20){
+      var act=chip.parentElement && chip.parentElement.querySelector('.on,.active');
+      if(act && act!==chip){ act.classList.remove('on'); act.classList.remove('active'); }
+      chip.classList.add('on');
+      var sec=document.querySelector('[class*=cards],[class*=grid],[class*=products]');
+      if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
+      say('القسم: '+(chip.innerText||'').trim()); return; }
+    var cta=t.closest('.cta,[class*=see],[class*=all],[class*=more]');
+    if(cta && /الكل|عرض|شوف|see/i.test(cta.innerText||'')){
+      var grid=document.querySelector('[class*=cards],[class*=grid]');
+      if(grid){ grid.scrollIntoView({behavior:'smooth',block:'center'}); say('بنعرض كل المنتجات'); }
+      return; }
+  }, false);
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeSheet(); });
+  var search=document.querySelector('input[type=search],input[type=text],.search input,[class*=search] input');
+  if(search){
+    search.addEventListener('input', function(){
+      var q=(search.value||'').trim();
+      var cards=[].slice.call(document.querySelectorAll('[class*=card],[class*=prod]'));
+      if(!q){ cards.forEach(function(c){c.style.display='';}); return; }
+      var hit=0;
+      cards.forEach(function(c){ var ok=(c.innerText||'').indexOf(q)>-1; c.style.display= ok?'':'none'; if(ok) hit++; });
+      say(hit? hit+' نتيجة لـ «'+q+'»' : 'مفيش نتائج لـ «'+q+'»');
+    });
+  }
+})();
+</script>
 </body>
 </html>
